@@ -18,20 +18,21 @@ The data is a panel of 1.3 million route-quarter records built from two Bureau o
 
 The estimate is built in two stages.
 
-1. **Matched difference-in-differences.** Every entered route is paired with a similar route that never got an LCC, matched on six pre-entry features (fare, traffic, distance, market concentration, number of carriers, and recent fare trend). Tracking fares around entry for the matched pairs gives the average effect, with the selection problem and the bias from staggered entry timing removed.
-2. **Causal forest.** A machine-learning estimator (`CausalForestDML`) then estimates a separate effect for *every* route, so the single average can be opened up and explained by route characteristics.
+1. **Matched difference-in-differences.** Entered routes are paired with similar routes that never got an LCC (1,627 of the 2,844 eligible routes had a close enough match), using six pre-entry features (fare, traffic, distance, market concentration, number of carriers, and recent fare trend). Tracking fares around entry for the matched pairs gives the average effect. Matching corrects for the route features it uses, but not for anything it cannot see. Entered routes are compared with never-entered routes, but routes entered at different times are still pooled into one average.
+2. **Causal forest.** A machine-learning estimator (`CausalForestDML`) then estimates a separate effect for each matched route, so the single average can be opened up and explained by route characteristics.
 
 ## What it finds
 
-- **Fares drop about 10% in the quarter an LCC arrives** and stay down around 8% for two years. Passengers rise about 34%. The matched routes are nearly identical before entry, and the pre-entry trend runs *against* the effect, so 10% is a cautious estimate rather than an inflated one.
-- **Route distance explains most of the variation, about 74%.** Short routes lose roughly 16% of their fare, long routes only about 3%. Low-cost carriers have their biggest cost advantage on short, point-to-point hops.
+- **Fares drop about 10% in the quarter an LCC arrives** and stay about 8% lower on average over the next two years, moving between 4% and 11% from quarter to quarter. Passengers rise about 34% in the entry quarter.
+- **The two groups were not perfectly parallel before entry.** The matched routes are closely balanced on all six features in 2015. Even so, compared with the last quarter before entry, fares on entered routes were about 1% to 2% higher in the earlier quarters, relative to the matched routes. That is much smaller than the 10% drop, but it is a limitation of the estimate.
+- **Route distance matters most.** It accounts for about 74% of the causal forest's variable importance, which measures how much the forest relies on it to separate routes. Short routes lose roughly 16% of their fare, long routes only about 3%. Low-cost carriers have their biggest cost advantage on short, point-to-point hops.
 - **Market concentration matters next**, in a clean order: the most concentrated routes drop about 13%, the least about 4%. The more pricing power the incumbent had, the more room an entrant has to undercut.
 - **Busy routes attract LCCs but do not get bigger fare cuts** once distance and concentration are taken into account. Where carriers enter and how much fares fall are driven by different things.
-- **The result is stable.** Fake (placebo) entry dates show almost no effect, removing JetBlue barely changes it, and an independent short-against-long split reproduces the distance gap (about 15% against 5%). A best-linear-projection test confirms the route-to-route differences are systematic, not noise (t = 12.3).
+- **The result is stable.** Fake (placebo) entry dates, set one year early, give a drop of about 1% to 2% instead of 10%, removing JetBlue barely changes it, and an independent short-against-long split reproduces the distance gap (about 15% against 5%). A best-linear-projection test confirms the route-to-route differences are systematic, not noise (t = 12.3).
 
 ![Fares around LCC entry, relative to the quarter before entry](outputs/figures/event_study_fare.png)
 
-*Fares are flat before entry, then drop sharply the quarter a carrier arrives and stay down.*
+*Fares drift down slightly before entry, then drop sharply the quarter a carrier arrives and stay down.*
 
 ![Fare effect by route distance quartile](outputs/figures/cate_by_distance.png)
 
@@ -79,6 +80,11 @@ for y in 2015 2016 2017 2018 2019; do for q in 1 2 3 4; do
 done; done
 ```
 
+The published results use DB1B files exported from the TranStats site in 2026. The 2016
+bulk files above hold slightly different records, mostly for Frontier and Allegiant, so
+they give 1,633 matched pairs instead of 1,627. The entry-quarter fare drop is 10.0%
+either way.
+
 T-100 Domestic Segment comes from the TranStats site (Aviation, then Air Carrier
 Statistics, then T-100 Domestic Segment for U.S. Carriers). Download each year from
 2015 to 2019 with the fields `YEAR, MONTH, UNIQUE_CARRIER, ORIGIN, DEST, PASSENGERS,
@@ -94,8 +100,8 @@ python run_pipeline.py
 The stages run in order. The causal forest takes a few minutes and the rest are
 quick. Use `python run_pipeline.py --from matching` to resume once the panel is
 built, or run a single stage with, for example, `python -m src.matching`. Every
-random step uses seed 42, so a clean run reproduces the tables and figures in
-`outputs/`.
+random step uses seed 42, so a clean run on the TranStats
+exports reproduces the tables in `outputs/`.
 
 ## License
 
