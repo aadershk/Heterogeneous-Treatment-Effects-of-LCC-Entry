@@ -1,16 +1,14 @@
 # Heterogeneous Treatment Effects of Low-Cost Carrier Entry in US Airline Markets
 
-> When a low-cost carrier enters a US route, fares fall about 10% on average. That average hides a wide range: roughly 16% on short, concentrated routes and about 3% on long, already-competitive ones.
+> On US routes where low-cost carrier tickets first appeared between 2016 and 2019, average fares fell about 10%. That average hides a wide range: roughly 16% on the shortest routes and about 3% on the longest.
 
 This project measures the effect of low-cost carrier (LCC) entry on US domestic airfares and, more to the point, shows how that effect changes from route to route. It uses twenty quarters of public ticket and traffic data and a two-stage causal design.
 
 ## The question
 
-Carriers like Spirit or Southwest do not enter routes at random. They go after busy, high-fare corridors where they can undercut the incumbent, so a plain comparison of "entered" against "not entered" routes confuses *where* they choose to fly with *what their arrival does to price*. The analysis separates those two things, then answers a sharper question than "does entry cut fares?":
+Carriers like Spirit or Southwest do not enter routes at random. They pick busier routes, so a plain comparison of "entered" against "not entered" routes confuses *where* they choose to fly with *what their arrival does to price*. The analysis separates those two things, then answers a sharper question than "does entry cut fares?":
 
 **On which routes does entry cut fares the most, and by how much?**
-
-In practical terms, a short hop such as Chicago to Detroit gets a much larger fare cut when an LCC arrives than a long, coast-to-coast route such as New York to Los Angeles.
 
 ## How it works
 
@@ -23,7 +21,7 @@ The estimate is built in two stages.
 
 ## What it finds
 
-- **Fares drop about 10% in the quarter an LCC arrives** and stay about 8% lower on average over the next two years, moving between 4% and 11% from quarter to quarter. Passengers rise about 34% in the entry quarter.
+- **Fares drop about 10% in the quarter low-cost tickets first appear** and stay about 8% lower on average over the next two years, moving between 4% and 11% from quarter to quarter. Passengers rise about 34% in the entry quarter.
 - **The two groups were not perfectly parallel before entry.** The matched routes are closely balanced on all six features in 2015. Even so, compared with the last quarter before entry, fares on entered routes were about 1% to 2% higher in the earlier quarters, relative to the matched routes. That is much smaller than the 10% drop, but it is a limitation of the estimate.
 - **Entry is measured from tickets, not flights.** A route counts as entered in the first quarter a low-cost ticket appears in the 10% sample, connecting trips included. Only 228 of the 1,627 entered routes had low-cost non-stop flights in that quarter or the next. The 10% is therefore an average over routes where low-cost service changed a lot and many where it barely changed, not the effect of a new non-stop service.
 - **Route distance matters most.** It accounts for about 74% of the causal forest's variable importance, which measures how much the forest relies on it to separate routes. Short routes lose roughly 16% of their fare, long routes only about 3%. Low-cost carriers have their biggest cost advantage on short, point-to-point hops.
@@ -33,7 +31,7 @@ The estimate is built in two stages.
 
 ![Fares around LCC entry, relative to the quarter before entry](outputs/figures/event_study_fare.png)
 
-*Fares drift down slightly before entry, then drop sharply the quarter a carrier arrives and stay down.*
+*Fares drift down slightly before entry, then drop sharply the quarter low-cost tickets first appear and stay down.*
 
 ![Fare effect by route distance quartile](outputs/figures/cate_by_distance.png)
 
